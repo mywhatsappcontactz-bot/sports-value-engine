@@ -68,6 +68,8 @@ export interface Tip {
 // Hockey disabled for the meantime; all hockey thresholds/calibration below
 // are left intact.
 const DISABLED_SPORTS = new Set<string>([]);
+// HOCKEY-SELECTION-FILTER: only selections whose graded hit rate held up (see hockeyReport)
+const HOCKEY_ALLOWED_SELECTIONS = new Set<string>(['hockey_totals|Under 7.5', 'team_totals|Away Under 3.5']);
 
 const MIN_TIP_CONFIDENCE: Record<string, number> = {
   football: 0.80,
@@ -505,6 +507,7 @@ function scanMatch(match: any, hoursToKickoff: number, tips: Tip[]): void {
 
   for (const prob of marketProbs) {
     if (!isAllowedTipMarket(match.sport, prob.market)) continue;
+    if (match.sport === 'hockey' && !HOCKEY_ALLOWED_SELECTIONS.has(`${prob.market}|${prob.selection}`)) continue; // HOCKEY-SELECTION-FILTER
 
     if (prob.market === 'moneyline' && prob.selection === 'Draw') continue;
 
